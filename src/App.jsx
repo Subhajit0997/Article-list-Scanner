@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Camera, ListChecks, Eye, FileDown } from 'lucide-react';
 import Header from './components/Header';
 import ScannerPanel from './components/ScannerPanel';
 import ArticleList from './components/ArticleList';
@@ -8,7 +9,7 @@ import {
   normalizeBarcodeValue,
   SAMPLE_POSTAL_ARTICLES,
 } from './utils/postal';
-import { playScanSound } from './utils/sound';
+import { playScanSound, triggerScanHaptic } from './utils/sound';
 
 const STORAGE_KEY = 'postscan_articles_v1';
 
@@ -46,6 +47,8 @@ export default function App() {
   const [lastFeedback, setLastFeedback] = useState(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
+  const [scannerTab, setScannerTab] = useState('manual');
+  const [cameraLaunchKey, setCameraLaunchKey] = useState(0);
 
   const articlesRef = useRef(articles);
   articlesRef.current = articles;
@@ -78,6 +81,7 @@ export default function App() {
 
       if (!allowDuplicates && existing.some((item) => item.code === normalizedCheck)) {
         if (soundEnabled) playScanSound('duplicate');
+        triggerScanHaptic('duplicate');
         showFeedback('duplicate', `Duplicate skipped: ${normalizedCheck}`);
         return false;
       }
@@ -88,6 +92,7 @@ export default function App() {
       setArticles(next);
 
       if (soundEnabled) playScanSound('success');
+      triggerScanHaptic('success');
       showFeedback('success', `Scanned ${normalizedCheck}`);
       return true;
     },
@@ -168,6 +173,7 @@ export default function App() {
         articlesRef.current = next;
         setArticles(next);
         if (soundEnabled) playScanSound('success');
+        triggerScanHaptic('success');
       }
 
       showFeedback(
@@ -198,6 +204,7 @@ export default function App() {
       articlesRef.current = next;
       setArticles(next);
       if (soundEnabled) playScanSound('success');
+      triggerScanHaptic('success');
     }
 
     showFeedback(
@@ -274,6 +281,34 @@ export default function App() {
     }
   };
 
+  const canNativeSharePdf =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  const handleSharePdf = async () => {
+    if (articles.length === 0 || !canNativeSharePdf) return;
+    setIsGeneratingPdf(true);
+    try {
+      const { createArticlesPdfBlob, getArticlesPdfFilename } = await import('./utils/pdfGenerator');
+      const opts = getPdfOptions();
+      const blob = createArticlesPdfBlob(articles, opts);
+      const file = new File([blob], getArticlesPdfFilename(opts), {
+        type: 'application/pdf',
+      });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: opts.title,
+        });
+      } else {
+        await handleGeneratePdf();
+      }
+    } catch {
+      // User cancelled share sheet or browser rejected file share
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  };
+
   const handleExportCsv = () => {
     if (articles.length === 0) return;
     const escape = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
@@ -299,8 +334,15 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-dvh bg-slate-50 text-slate-900">
       <Header
         articleCount={articles.length}
         soundEnabled={soundEnabled}
@@ -313,13 +355,18 @@ export default function App() {
         isGeneratingPdf={isGeneratingPdf}
       />
 
-      <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-4 px-3.5 pt-4 pb-24 sm:gap-5 sm:px-6 sm:py-5 lg:grid-cols-12">
         <div className="lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4">
           <ScannerPanel
             onScanCode={handleScanCode}
             onBulkAdd={handleBulkAdd}
             onLoadSamples={handleLoadSamples}
             lastFeedback={lastFeedback}
+            articleCount={articles.length}
+            latestArticle={articles[0] || null}
+            activeTab={scannerTab}
+            onTabChange={setScannerTab}
+            cameraLaunchKey={cameraLaunchKey}
           />
         </div>
 
@@ -346,14 +393,70 @@ export default function App() {
         </div>
       </main>
 
+      {/* Mobile Sticky Bottom Action Bar */}
+      <nav
+        aria-label="Mobile quick actions"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(15,23,42,0.08)] backdrop-blur-md sm:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setScannerTab('camera');
+              setCameraLaunchKey((k) => k + 1);
+              scrollToSection('scanner-panel');
+            }}
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl bg-[#0f2942] px-2 py-1 text-[11px] font-semibold text-white active:scale-[0.98]"
+          >
+            <Camera className="h-4 w-4" />
+            <span>Scan</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection('article-list-panel')}
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 active:scale-[0.98]"
+          >
+            <ListChecks className="h-4 w-4" />
+            <span>List ({articles.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handlePreviewPdf}
+            disabled={articles.length === 0 || isGeneratingPdf}
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 disabled:opacity-40 active:scale-[0.98]"
+          >
+            <Eye className="h-4 w-4" />
+            <span>Preview</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleGeneratePdf}
+            disabled={articles.length === 0 || isGeneratingPdf}
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl bg-[#e11d48] px-2 py-1 text-[11px] font-semibold text-white disabled:opacity-40 active:scale-[0.98]"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>PDF</span>
+          </button>
+        </div>
+      </nav>
+
       <PdfPreviewModal
         previewUrl={previewUrl}
-        articleCount={articles.length}
+        articles={articles}
+        manifestTitle={manifestTitle}
+        manifestRef={manifestRef}
+        barcodeFormat={barcodeFormat}
+        pdfLayout={pdfLayout}
         onClose={() => {
           if (previewUrl) URL.revokeObjectURL(previewUrl);
           setPreviewUrl('');
         }}
         onDownload={handleGeneratePdf}
+        onShare={handleSharePdf}
+        canShare={canNativeSharePdf}
       />
     </div>
   );

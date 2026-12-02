@@ -49,3 +49,16 @@ export function playScanSound(type = 'success') {
     // Ignore audio errors if blocked by browser autoplay policy
   }
 }
+
+/**
+ * Trigger subtle tactile vibration feedback on supported mobile browsers.
+ */
+export function triggerScanHaptic(type = 'success') {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(type === 'success' ? 45 : [45, 55, 45]);
+    }
+  } catch {
+    // Ignore unsupported or blocked vibration calls
+  }
+}

@@ -81,9 +81,12 @@ export default function ArticleList({
   };
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <section
+      id="article-list-panel"
+      className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-5"
+    >
       {/* Manifest Header Settings */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.85fr_1fr_1.05fr]">
+      <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:grid-cols-2 sm:gap-3 lg:grid-cols-[1.45fr_0.85fr_1fr_1.05fr]">
         <div>
           <label
             htmlFor="manifest-title"
@@ -97,7 +100,7 @@ export default function ArticleList({
             value={manifestTitle}
             onChange={(e) => onManifestTitleChange(e.target.value)}
             placeholder="Postal Articles Dispatch Manifest"
-            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none sm:rounded-lg sm:px-2.5 sm:py-1.5 sm:text-xs"
           />
         </div>
 
@@ -114,7 +117,7 @@ export default function ArticleList({
             value={manifestRef}
             onChange={(e) => onManifestRefChange(e.target.value)}
             placeholder="e.g. BAG-402"
-            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none sm:rounded-lg sm:px-2.5 sm:py-1.5 sm:text-xs"
           />
         </div>
 
@@ -129,7 +132,7 @@ export default function ArticleList({
             id="barcode-format"
             value={barcodeFormat}
             onChange={(e) => onBarcodeFormatChange(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none sm:rounded-lg sm:px-2.5 sm:py-1.5 sm:text-xs"
           >
             {BARCODE_FORMAT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -150,7 +153,7 @@ export default function ArticleList({
             id="pdf-layout"
             value={pdfLayout}
             onChange={(e) => onPdfLayoutChange(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base font-medium text-slate-800 focus:border-[#0f2942] focus:outline-none sm:rounded-lg sm:px-2.5 sm:py-1.5 sm:text-xs"
           >
             <option value="side-by-side">1-Col Side-by-Side</option>
             <option value="compact-grid">2-Col Compact Cards</option>
@@ -160,14 +163,14 @@ export default function ArticleList({
 
       {/* List Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="relative min-w-[210px] flex-1">
+        <div className="relative min-w-0 w-full flex-1 sm:min-w-[210px]">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter scanned articles by tracking ID, label, or note..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0f2942] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3 pl-9 text-base text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#0f2942] focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
           />
         </div>
 
@@ -260,21 +263,22 @@ export default function ArticleList({
 
                   <div className="min-w-0 flex-1">
                     {/* Tracking ID & Badges */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate font-mono text-sm font-bold tracking-tight text-slate-900">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="break-all font-mono text-sm font-bold tracking-tight text-slate-900 sm:truncate">
                         {article.code}
                       </span>
 
                       <button
                         type="button"
                         onClick={() => handleCopy(article.id, article.code)}
+                        aria-label="Copy tracking ID"
                         title="Copy tracking ID"
-                        className="rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 sm:h-6 sm:w-6"
                       >
                         {copiedId === article.id ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          <Check className="h-4 w-4 text-emerald-600 sm:h-3.5 sm:w-3.5" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                         )}
                       </button>
 
@@ -297,7 +301,7 @@ export default function ArticleList({
 
                     {/* Editable Description & Notes */}
                     {isEditing ? (
-                      <div className="mt-2 flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
+                      <div className="mt-2 flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:rounded-lg sm:p-2">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             type="text"
@@ -306,7 +310,7 @@ export default function ArticleList({
                               setEditDraft((prev) => ({ ...prev, label: e.target.value }))
                             }
                             placeholder="Article description"
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-[#0f2942] focus:outline-none"
+                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base text-slate-800 focus:border-[#0f2942] focus:outline-none sm:rounded sm:px-2 sm:py-1 sm:text-xs"
                           />
                           <input
                             type="text"
@@ -315,10 +319,10 @@ export default function ArticleList({
                               setEditDraft((prev) => ({ ...prev, service: e.target.value }))
                             }
                             placeholder="Service type"
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-[#0f2942] focus:outline-none"
+                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base text-slate-800 focus:border-[#0f2942] focus:outline-none sm:rounded sm:px-2 sm:py-1 sm:text-xs"
                           />
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                           <input
                             type="text"
                             value={editDraft.notes}
@@ -326,28 +330,31 @@ export default function ArticleList({
                               setEditDraft((prev) => ({ ...prev, notes: e.target.value }))
                             }
                             placeholder="Notes / destination / weight"
-                            className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-[#0f2942] focus:outline-none"
+                            className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base text-slate-800 focus:border-[#0f2942] focus:outline-none sm:rounded sm:px-2 sm:py-1 sm:text-xs"
                           />
-                          <button
-                            type="button"
-                            onClick={() => saveEdit(article.id)}
-                            className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            <span>Save</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingId(null)}
-                            className="inline-flex items-center rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => saveEdit(article.id)}
+                              className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 sm:min-h-0 sm:flex-initial sm:rounded sm:px-2.5 sm:py-1"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              <span>Save</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              aria-label="Cancel edit"
+                              className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 sm:min-h-0 sm:rounded sm:px-2 sm:py-1"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ) : (
                       <div className="mt-1 flex flex-col gap-0.5">
-                        <p className="truncate text-xs font-medium text-slate-700">
+                        <p className="text-xs font-medium text-slate-700 sm:truncate">
                           {article.label || 'Postal Article'}
                         </p>
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
@@ -369,24 +376,25 @@ export default function ArticleList({
 
                     {/* Row Controls */}
                     {!isEditing && (
-                      <div className="mt-2 flex items-center gap-1">
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 sm:mt-2 sm:gap-1">
                         <button
                           type="button"
                           onClick={() => startEditing(article)}
                           title="Edit article details"
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50"
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 sm:min-h-0 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11px]"
                         >
-                          <Pencil className="h-3 w-3" />
+                          <Pencil className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                           <span>Edit</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => onMoveArticle(actualIndex, -1)}
                           disabled={actualIndex === 0 || Boolean(normalizedQuery)}
+                          aria-label="Move article up"
                           title="Move up"
-                          className="rounded-md border border-slate-200 p-1 text-slate-500 transition hover:bg-slate-50 disabled:opacity-35"
+                          className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 disabled:opacity-35 sm:h-auto sm:w-auto sm:rounded-md sm:p-1"
                         >
-                          <ArrowUp className="h-3 w-3" />
+                          <ArrowUp className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                         </button>
                         <button
                           type="button"
@@ -394,18 +402,20 @@ export default function ArticleList({
                           disabled={
                             actualIndex === articles.length - 1 || Boolean(normalizedQuery)
                           }
+                          aria-label="Move article down"
                           title="Move down"
-                          className="rounded-md border border-slate-200 p-1 text-slate-500 transition hover:bg-slate-50 disabled:opacity-35"
+                          className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 disabled:opacity-35 sm:h-auto sm:w-auto sm:rounded-md sm:p-1"
                         >
-                          <ArrowDown className="h-3 w-3" />
+                          <ArrowDown className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onRemoveArticle(article.id)}
+                          aria-label="Remove article"
                           title="Remove article"
-                          className="ml-1 rounded-md border border-slate-200 p-1 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                          className="ml-auto inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 sm:ml-1 sm:h-auto sm:w-auto sm:rounded-md sm:p-1"
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                         </button>
                       </div>
                     )}
@@ -413,7 +423,7 @@ export default function ArticleList({
                 </div>
 
                 {/* Right Side: Side-by-Side Live Barcode */}
-                <div className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:w-[240px]">
+                <div className="flex w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:w-[240px]">
                   <BarcodeSvg value={article.code} format={barcodeFormat} height={42} barWidth={1.55} />
                 </div>
               </article>
@@ -424,30 +434,30 @@ export default function ArticleList({
 
       {/* Bottom PDF Action Footer */}
       {articles.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+        <div className="flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">
             Ready to export{' '}
             <span className="font-semibold text-slate-800">{articles.length}</span>{' '}
             {articles.length === 1 ? 'article' : 'articles'} and barcodes side by side.
           </p>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <button
               type="button"
               onClick={onPreviewPdf}
               disabled={isGeneratingPdf}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:min-h-0 sm:px-3.5"
             >
-              <Eye className="h-4 w-4" />
-              <span>Preview Side-by-Side PDF</span>
+              <Eye className="h-4 w-4 shrink-0" />
+              <span className="truncate">Preview PDF</span>
             </button>
             <button
               type="button"
               onClick={onGeneratePdf}
               disabled={isGeneratingPdf}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#e11d48] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#be123c] disabled:opacity-50"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#e11d48] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#be123c] disabled:opacity-50 sm:min-h-0 sm:px-4"
             >
-              <FileDown className="h-4 w-4" />
-              <span>{isGeneratingPdf ? 'Generating PDF...' : 'Generate PDF'}</span>
+              <FileDown className="h-4 w-4 shrink-0" />
+              <span className="truncate">{isGeneratingPdf ? 'Generating...' : 'Generate PDF'}</span>
             </button>
           </div>
         </div>

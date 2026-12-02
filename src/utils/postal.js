@@ -36,7 +36,7 @@ const S10_WEIGHTS = [8, 6, 4, 2, 3, 5, 9, 7];
 export function normalizeBarcodeValue(raw) {
   if (typeof raw !== 'string') return '';
   return raw
-    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/[\u200B-\u200D\uFEFF\x00-\x1F\x7F]/g, '')
     .trim()
     .replace(/\s+/g, ' ');
 }

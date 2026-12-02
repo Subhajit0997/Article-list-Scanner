@@ -357,23 +357,33 @@ export function buildArticlesPdfDocument(articles, options = {}) {
   return doc;
 }
 
+export function getArticlesPdfFilename(options = {}) {
+  const stamp = new Date().toISOString().slice(0, 10);
+  const safeRef = options.reference
+    ? `-${options.reference.replace(/[^a-zA-Z0-9_-]+/g, '_')}`
+    : '';
+  return `postal-articles${safeRef}-${stamp}.pdf`;
+}
+
 /**
  * Trigger immediate download of the generated side-by-side PDF.
  */
 export function downloadArticlesPdf(articles, options = {}) {
   const doc = buildArticlesPdfDocument(articles, options);
-  const stamp = new Date().toISOString().slice(0, 10);
-  const safeRef = options.reference
-    ? `-${options.reference.replace(/[^a-zA-Z0-9_-]+/g, '_')}`
-    : '';
-  doc.save(`postal-articles${safeRef}-${stamp}.pdf`);
+  doc.save(getArticlesPdfFilename(options));
+}
+
+/**
+ * Return a PDF Blob for in-browser preview or native Web Share API.
+ */
+export function createArticlesPdfBlob(articles, options = {}) {
+  const doc = buildArticlesPdfDocument(articles, options);
+  return doc.output('blob');
 }
 
 /**
  * Return an object URL for in-browser PDF preview.
  */
 export function createArticlesPdfPreviewUrl(articles, options = {}) {
-  const doc = buildArticlesPdfDocument(articles, options);
-  const blob = doc.output('blob');
-  return URL.createObjectURL(blob);
+  return URL.createObjectURL(createArticlesPdfBlob(articles, options));
 }
